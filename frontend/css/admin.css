@@ -1,0 +1,135 @@
+/* ═══════════════════════════════════════════════
+   Admin Dashboard Styles
+═══════════════════════════════════════════════ */
+
+/* Re-use dash-layout, sidebar, dash-main from dashboard.css concepts but admin specific */
+.admin-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 100vh;
+  padding-top: 64px;
+}
+.admin-sidebar {
+  background: rgba(8,12,22,0.97);
+  border-right: 1px solid var(--border);
+  padding: var(--gap-lg) 0;
+  position: fixed; top: 64px; left: 0;
+  width: 240px; height: calc(100vh - 64px);
+  overflow-y: auto; z-index: 100;
+}
+.admin-main {
+  margin-left: 240px;
+  padding: var(--gap-xl);
+}
+
+.admin-header-band {
+  background: linear-gradient(135deg, rgba(245,166,35,0.08), rgba(0,212,203,0.05));
+  border: 1px solid rgba(245,166,35,0.15);
+  border-radius: var(--r-lg);
+  padding: var(--gap-lg) var(--gap-xl);
+  margin-bottom: var(--gap-xl);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.admin-header-band h2 { font-size: 1.3rem; margin-bottom: 4px; }
+.admin-header-band p  { font-size: 13px; color: var(--text-muted); margin: 0; }
+.admin-badge {
+  background: rgba(245,166,35,0.15);
+  border: 1px solid rgba(245,166,35,0.3);
+  border-radius: 20px; padding: 6px 16px;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--amber);
+}
+
+/* Sidebar nav */
+.admin-nav { list-style: none; display: flex; flex-direction: column; gap: 2px; padding: 0 var(--gap-md); }
+.admin-nav a {
+  display: flex; align-items: center; gap: var(--gap-sm);
+  padding: 10px var(--gap-sm); border-radius: var(--r-sm);
+  color: var(--text-secondary); text-decoration: none;
+  font-size: 13px; font-weight: 500; transition: all 0.2s;
+}
+.admin-nav a:hover  { background: rgba(255,255,255,0.05); color: var(--text-primary); }
+.admin-nav a.active { background: rgba(245,166,35,0.12); color: var(--amber); }
+.admin-nav-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--text-muted);
+  padding: var(--gap-md) var(--gap-sm) var(--gap-xs);
+}
+
+/* Multi-region AQI table */
+.region-table-wrap { overflow-x: auto; }
+
+/* Sensor grid */
+.sensor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--gap-md); }
+.sensor-card {
+  padding: var(--gap-md);
+  display: flex; flex-direction: column; gap: var(--gap-xs);
+  border-left: 3px solid var(--border);
+}
+.sensor-card.online  { border-left-color: var(--aqi-good); }
+.sensor-card.offline { border-left-color: var(--rose); }
+.sensor-card.maintenance { border-left-color: var(--amber); }
+.sensor-name { font-weight: 600; font-size: 13px; color: var(--text-bright); }
+.sensor-loc  { font-size: 11px; color: var(--text-muted); }
+.sensor-aqi  { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; }
+.sensor-status {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+  margin-top: 4px;
+}
+
+/* Alert form */
+.alert-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-md); }
+.alert-form-grid .full { grid-column: 1 / -1; }
+.severity-select-row { display: flex; gap: var(--gap-sm); flex-wrap: wrap; }
+.sev-option { display: none; }
+.sev-option + label {
+  padding: 7px 16px; border-radius: 20px; border: 1px solid var(--border);
+  font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+  color: var(--text-muted);
+}
+.sev-option:checked + label { color: #fff; }
+#sev_low:checked     + label { background: rgba(0,212,203,0.2); border-color: var(--teal); color: var(--teal); }
+#sev_medium:checked  + label { background: rgba(255,200,0,0.15); border-color: #ffc800; color: #ffc800; }
+#sev_high:checked    + label { background: rgba(255,126,0,0.15); border-color: #ff7e00; color: #ff7e00; }
+#sev_emergency:checked + label { background: rgba(255,0,0,0.15); border-color: var(--rose); color: var(--rose); }
+
+/* Users table */
+.role-badge {
+  display: inline-block; padding: 2px 10px; border-radius: 20px;
+  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+}
+.role-citizen { background: rgba(0,212,203,0.12); color: var(--teal); }
+.role-admin   { background: rgba(245,166,35,0.15); color: var(--amber); }
+.role-researcher  { background: rgba(167,139,250,0.15); color: var(--violet); }
+.role-organization{ background: rgba(96,165,250,0.15); color: #60a5fa; }
+
+/* Charts area */
+.admin-charts-row { display: grid; grid-template-columns: 2fr 1fr; gap: var(--gap-xl); margin-bottom: var(--gap-xl); }
+.chart-tall { height: 260px; }
+
+/* Tabs */
+.admin-tabs { display: flex; gap: 4px; margin-bottom: var(--gap-xl); border-bottom: 1px solid var(--border); padding-bottom: 0; }
+.admin-tab {
+  padding: 10px var(--gap-lg); font-size: 13px; font-weight: 500;
+  border: none; background: none; cursor: pointer;
+  color: var(--text-muted); border-bottom: 2px solid transparent;
+  transition: all 0.2s; margin-bottom: -1px;
+}
+.admin-tab:hover  { color: var(--text-primary); }
+.admin-tab.active { color: var(--amber); border-bottom-color: var(--amber); }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* Report export */
+.report-card { padding: var(--gap-xl); }
+.report-zone-row { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr; gap: var(--gap-md); align-items: center; padding: var(--gap-sm) 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+
+@media (max-width: 1024px) {
+  .admin-layout { grid-template-columns: 1fr; }
+  .admin-sidebar { display: none; }
+  .admin-main { margin-left: 0; }
+  .admin-charts-row { grid-template-columns: 1fr; }
+  .alert-form-grid { grid-template-columns: 1fr; }
+}

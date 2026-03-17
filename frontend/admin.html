@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Control — UPICS</title>
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="/" class="navbar-brand">
+      <div class="logo-icon">🌫️</div>
+      <div><span class="brand-text">UPICS</span><span class="brand-sub">Admin Control Center</span></div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="dashboard.html">Citizen View</a></li>
+    </ul>
+    <div class="nav-actions">
+      <span id="navAdmin" style="font-size:13px;color:var(--amber);font-weight:600;"></span>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">Sign Out</button>
+    </div>
+  </nav>
+
+  <div class="admin-layout">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="admin-nav-label">Overview</div>
+      <ul class="admin-nav">
+        <li><a href="#" onclick="showTab('stats')" class="active"><span>📊</span> Platform Stats</a></li>
+        <li><a href="#" onclick="showTab('regions')"><span>🌍</span> Region Monitor</a></li>
+        <li><a href="#" onclick="showTab('charts')"><span>📈</span> Analytics</a></li>
+      </ul>
+      <div class="admin-nav-label">Management</div>
+      <ul class="admin-nav">
+        <li><a href="#" onclick="showTab('sensors')"><span>📡</span> Sensor Control</a></li>
+        <li><a href="#" onclick="showTab('alerts')"><span>🚨</span> Alert Manager</a></li>
+        <li><a href="#" onclick="showTab('users')"><span>👥</span> User Management</a></li>
+      </ul>
+      <div class="admin-nav-label">Reports</div>
+      <ul class="admin-nav">
+        <li><a href="#" onclick="showTab('reports')"><span>📋</span> 24h Reports</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main -->
+    <main class="admin-main">
+      <!-- Header band -->
+      <div class="admin-header-band">
+        <div>
+          <h2>🛡️ UPICS Admin Control Center</h2>
+          <p id="adminWelcome">Welcome back, Administrator. System is operational.</p>
+        </div>
+        <div style="display:flex;gap:var(--gap-sm);align-items:center;">
+          <div class="admin-badge">Admin</div>
+          <div id="systemStatus" style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--aqi-good);">
+            <span class="dot dot-green dot-pulse"></span> All Systems Live
+          </div>
+        </div>
+      </div>
+
+      <!-- === STATS TAB === -->
+      <div id="tab-stats" class="tab-panel active">
+        <div class="grid-4" style="margin-bottom:var(--gap-xl);" id="statsGrid">
+          <div class="glass-card stat-card"><div class="stat-icon" style="background:rgba(245,166,35,0.15);">👥</div><div class="stat-value" id="statUsers">—</div><div class="stat-label">Total Users</div></div>
+          <div class="glass-card stat-card"><div class="stat-icon" style="background:rgba(0,212,203,0.15);">📡</div><div class="stat-value" id="statSensors">—</div><div class="stat-label">Online Sensors</div></div>
+          <div class="glass-card stat-card"><div class="stat-icon" style="background:rgba(255,107,107,0.15);">🚨</div><div class="stat-value" id="statAlerts">—</div><div class="stat-label">Active Alerts</div></div>
+          <div class="glass-card stat-card"><div class="stat-icon" style="background:rgba(167,139,250,0.15);">🏙️</div><div class="stat-value" id="statCities">—</div><div class="stat-label">Zones Monitored</div></div>
+        </div>
+        <!-- Quick region AQI -->
+        <div class="glass-card" style="padding:var(--gap-lg);margin-bottom:var(--gap-xl);">
+          <div class="section-header"><div class="section-title"><span class="icon">⚡</span> Live Zone AQI</div><span id="lastRefresh" class="text-muted" style="font-size:11px;"></span></div>
+          <div id="quickZoneAQI" class="grid-4" style="gap:var(--gap-sm);"></div>
+        </div>
+      </div>
+
+      <!-- === REGIONS TAB === -->
+      <div id="tab-regions" class="tab-panel">
+        <div class="glass-card" style="padding:var(--gap-lg);">
+          <div class="section-header">
+            <div class="section-title"><span class="icon">🌍</span> All Regions</div>
+            <span class="text-muted" style="font-size:11px;">Click row to view details</span>
+          </div>
+          <div class="region-table-wrap">
+            <table class="data-table" id="regionTable">
+              <thead><tr><th>Zone</th><th>AQI</th><th>Category</th><th>PM2.5</th><th>PM10</th><th>NO₂</th><th>Risk</th><th>Traffic</th><th>Updated</th></tr></thead>
+              <tbody id="regionTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- === CHARTS TAB === -->
+      <div id="tab-charts" class="tab-panel">
+        <div class="admin-charts-row">
+          <div class="glass-card" style="padding:var(--gap-lg);">
+            <div class="section-header" style="margin-bottom:var(--gap-md);"><div class="section-title"><span class="icon">📉</span> AQI Trend (All Zones)</div></div>
+            <div class="chart-tall"><canvas id="trendChart"></canvas></div>
+          </div>
+          <div class="glass-card" style="padding:var(--gap-lg);">
+            <div class="section-header" style="margin-bottom:var(--gap-md);"><div class="section-title"><span class="icon">🏭</span> City-wide Sources</div></div>
+            <div class="chart-tall"><canvas id="adminSourceChart"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- === SENSORS TAB === -->
+      <div id="tab-sensors" class="tab-panel">
+        <div class="glass-card" style="padding:var(--gap-lg);">
+          <div class="section-header"><div class="section-title"><span class="icon">📡</span> Sensor Status Board</div><button class="btn btn-teal btn-sm" onclick="loadSensors()">↻ Refresh</button></div>
+          <div class="sensor-grid" id="sensorGrid"></div>
+        </div>
+      </div>
+
+      <!-- === ALERTS TAB === -->
+      <div id="tab-alerts" class="tab-panel">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--gap-xl);">
+          <!-- Create Alert -->
+          <div class="glass-card" style="padding:var(--gap-lg);">
+            <div class="section-header" style="margin-bottom:var(--gap-lg);"><div class="section-title"><span class="icon">📢</span> Send Manual Alert</div></div>
+            <form id="alertForm">
+              <div class="alert-form-grid">
+                <div class="form-group full">
+                  <label class="form-label">Severity</label>
+                  <div class="severity-select-row">
+                    <input type="radio" name="severity" id="sev_low" value="low" class="sev-option"/>
+                    <label for="sev_low">Low</label>
+                    <input type="radio" name="severity" id="sev_medium" value="medium" class="sev-option" checked/>
+                    <label for="sev_medium">Medium</label>
+                    <input type="radio" name="severity" id="sev_high" value="high" class="sev-option"/>
+                    <label for="sev_high">High</label>
+                    <input type="radio" name="severity" id="sev_emergency" value="emergency" class="sev-option"/>
+                    <label for="sev_emergency">Emergency</label>
+                  </div>
+                </div>
+                <div class="form-group full">
+                  <label class="form-label">Alert Title</label>
+                  <input type="text" class="form-control" id="alertTitle" placeholder="e.g. Severe Pollution Alert: Sector 14" required />
+                </div>
+                <div class="form-group full">
+                  <label class="form-label">Message</label>
+                  <textarea class="form-textarea" id="alertMessage" rows="3" placeholder="Describe the pollution event and impact..." required></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Location Name</label>
+                  <input type="text" class="form-control" id="alertLocation" placeholder="e.g. Wazirpur" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Target Audience</label>
+                  <select class="form-select" id="alertAudience">
+                    <option value="both">Citizens & Authorities</option>
+                    <option value="citizens">Citizens Only</option>
+                    <option value="authorities">Authorities Only</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">AQI Value (optional)</label>
+                  <input type="number" class="form-control" id="alertAqi" placeholder="e.g. 210" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Main Pollutant</label>
+                  <select class="form-select" id="alertPollutant">
+                    <option value="">Select...</option>
+                    <option>PM2.5</option><option>PM10</option><option>NO2</option>
+                    <option>CO</option><option>SO2</option><option>O3</option>
+                  </select>
+                </div>
+                <div class="form-group full">
+                  <label class="form-label">Probable Cause</label>
+                  <input type="text" class="form-control" id="alertCause" placeholder="e.g. Construction dust at Sector 14" />
+                </div>
+                <div class="form-group full">
+                  <label class="form-label">Recommended Action</label>
+                  <input type="text" class="form-control" id="alertAction" placeholder="e.g. Citizens advised to avoid outdoor activity" />
+                </div>
+                <div class="full" style="display:flex;gap:var(--gap-sm);align-items:center;">
+                  <button type="submit" class="btn btn-danger" id="sendAlertBtn" style="flex:1;">🚨 Send Alert Now</button>
+                </div>
+                <div class="form-error full" id="alertError"></div>
+                <div class="form-success full" id="alertSuccess"></div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Active Alerts List -->
+          <div class="glass-card" style="padding:var(--gap-lg);">
+            <div class="section-header" style="margin-bottom:var(--gap-lg);"><div class="section-title"><span class="icon">🚨</span> Active Alerts</div><button class="btn btn-ghost btn-sm" onclick="loadActiveAlerts()">↻</button></div>
+            <div id="adminAlertsList" style="display:flex;flex-direction:column;gap:var(--gap-sm);max-height:500px;overflow-y:auto;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- === USERS TAB === -->
+      <div id="tab-users" class="tab-panel">
+        <div class="glass-card" style="padding:var(--gap-lg);">
+          <div class="section-header"><div class="section-title"><span class="icon">👥</span> User Management</div><span id="userCount" class="text-muted" style="font-size:13px;"></span></div>
+          <table class="data-table" id="usersTable">
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Subscription</th><th>City</th><th>Joined</th><th>Status</th></tr></thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+          <div style="display:flex;justify-content:center;gap:var(--gap-sm);margin-top:var(--gap-lg);">
+            <button class="btn btn-ghost btn-sm" id="prevPage" onclick="loadUsers(currentUserPage-1)">← Prev</button>
+            <span id="pageInfo" class="text-muted" style="font-size:13px;line-height:32px;"></span>
+            <button class="btn btn-ghost btn-sm" id="nextPage" onclick="loadUsers(currentUserPage+1)">Next →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- === REPORTS TAB === -->
+      <div id="tab-reports" class="tab-panel">
+        <div class="glass-card report-card">
+          <div class="section-header">
+            <div class="section-title"><span class="icon">📋</span> 24-Hour Environmental Report</div>
+            <div style="display:flex;gap:var(--gap-sm);">
+              <button class="btn btn-teal btn-sm" onclick="loadReports()">↻ Refresh</button>
+              <button class="btn btn-primary btn-sm" onclick="exportReport()">⬇ Export JSON</button>
+            </div>
+          </div>
+          <div id="reportsContent"><p class="text-muted" style="font-size:13px;">Loading report...</p></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

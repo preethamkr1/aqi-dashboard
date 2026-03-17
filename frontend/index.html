@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UPICS — Urban Pollution Intelligence & Control System</title>
+  <meta name="description" content="Smart city environmental intelligence platform for real-time pollution monitoring, AI predictions, and automated authority alerts." />
+  <link rel="stylesheet" href="css/global.css" />
+  <style>
+    /* ── Hero ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      position: relative;
+      overflow: hidden;
+      padding: 100px var(--gap-xl) 60px;
+    }
+    .hero-bg {
+      position: absolute; inset: 0; z-index: 0;
+    }
+    .hero-bg canvas { position: absolute; inset: 0; }
+    .hero-gradient {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 60% 50%, rgba(245,166,35,0.08) 0%, transparent 60%),
+                  radial-gradient(ellipse at 20% 80%, rgba(0,212,203,0.06) 0%, transparent 50%),
+                  linear-gradient(135deg, #0b0f1a 0%, #111827 100%);
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 680px; }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: var(--gap-sm);
+      background: rgba(245,166,35,0.1); border: 1px solid rgba(245,166,35,0.25);
+      border-radius: 20px; padding: 6px 16px;
+      font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--amber); margin-bottom: var(--gap-lg);
+    }
+    .hero h1 { margin-bottom: var(--gap-lg); }
+    .hero h1 span { color: var(--amber); }
+    .hero p { font-size: 1.1rem; margin-bottom: var(--gap-xl); max-width: 560px; }
+    .hero-ctas { display: flex; gap: var(--gap-md); flex-wrap: wrap; margin-bottom: var(--gap-xl); }
+    .live-aqi-ticker {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: var(--gap-sm) var(--gap-md);
+      display: flex; align-items: center; gap: var(--gap-md);
+      font-size: 13px; overflow: hidden;
+    }
+    .ticker-label { color: var(--amber); font-weight: 600; white-space: nowrap; }
+    .ticker-scroll { display: flex; gap: var(--gap-xl); animation: tickerScroll 20s linear infinite; white-space: nowrap; }
+    .ticker-item { display: flex; align-items: center; gap: var(--gap-xs); color: var(--text-secondary); }
+    @keyframes tickerScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* ── Hero Visual ── */
+    .hero-visual {
+      position: absolute; right: 0; top: 0; bottom: 0;
+      width: 50%; z-index: 1;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .aqi-orb {
+      width: 300px; height: 300px;
+      border-radius: 50%;
+      background: conic-gradient(from 220deg, rgba(255,0,0,0.4), rgba(255,126,0,0.3), rgba(245,166,35,0.2), rgba(0,212,203,0.1), transparent);
+      display: flex; align-items: center; justify-content: center;
+      animation: orbRotate 8s linear infinite;
+      box-shadow: 0 0 60px rgba(245,166,35,0.2), 0 0 120px rgba(245,166,35,0.1);
+    }
+    .aqi-orb-inner {
+      width: 220px; height: 220px; border-radius: 50%;
+      background: var(--bg-secondary);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px;
+    }
+    .orb-value { font-family: 'Playfair Display', serif; font-size: 4rem; font-weight: 700; color: var(--amber); line-height: 1; }
+    .orb-label { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+    .orb-cat   { font-size: 13px; font-weight: 600; color: var(--aqi-unhealthy); }
+    @keyframes orbRotate { to { transform: rotate(360deg); } }
+
+    /* ── Features ── */
+    .features { padding: var(--gap-2xl) 0; }
+    .feature-card {
+      padding: var(--gap-xl);
+      display: flex; flex-direction: column; gap: var(--gap-md);
+    }
+    .feature-icon {
+      width: 52px; height: 52px;
+      border-radius: var(--r-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+    }
+    .f1 { background: rgba(245,166,35,0.15); }
+    .f2 { background: rgba(0,212,203,0.15); }
+    .f3 { background: rgba(167,139,250,0.15); }
+    .f4 { background: rgba(255,107,107,0.15); }
+    .f5 { background: rgba(0,228,0,0.12); }
+    .f6 { background: rgba(143,63,151,0.15); }
+
+    /* ── Stats band ── */
+    .stats-band {
+      background: linear-gradient(135deg, rgba(245,166,35,0.08), rgba(0,212,203,0.05));
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: var(--gap-xl) 0;
+    }
+    .stats-band .grid-4 { text-align: center; }
+    .band-value { font-family: 'Playfair Display', serif; font-size: 2.8rem; font-weight: 700; color: var(--amber); }
+    .band-label { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+    /* ── CTA Section ── */
+    .cta-section { padding: var(--gap-2xl) 0; text-align: center; }
+    .cta-section h2 { margin-bottom: var(--gap-md); }
+    .cta-section p  { margin-bottom: var(--gap-xl); max-width: 500px; margin-left: auto; margin-right: auto; }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: var(--gap-xl) 0;
+      text-align: center;
+    }
+    footer p { font-size: 12px; color: var(--text-muted); }
+    footer .footer-brand { font-family: 'Playfair Display', serif; font-size: 16px; color: var(--amber); margin-bottom: var(--gap-sm); }
+
+    @media (max-width: 768px) { .hero-visual { display: none; } .hero { text-align: center; } .hero-ctas { justify-content: center; } }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="/" class="navbar-brand">
+      <div class="logo-icon">🌫️</div>
+      <div>
+        <span class="brand-text">UPICS</span>
+        <span class="brand-sub">Environmental Intelligence</span>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/#features">Features</a></li>
+      <li><a href="pricing.html">Pricing</a></li>
+      <li><a href="/#about">About</a></li>
+    </ul>
+    <div class="nav-actions" id="navActions">
+      <a href="login.html" class="btn btn-ghost btn-sm">Login</a>
+      <a href="register.html" class="btn btn-primary btn-sm">Get Started</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-bg">
+      <div class="hero-gradient"></div>
+      <canvas id="particleCanvas"></canvas>
+    </div>
+    <div class="container">
+      <div class="hero-content animate-slideUp">
+        <div class="hero-eyebrow">
+          <span class="dot dot-green dot-pulse"></span>
+          Live Monitoring Active — 8 Delhi Zones
+        </div>
+        <h1>
+          Urban <span>Pollution</span><br />
+          Intelligence &<br />
+          Control System
+        </h1>
+        <p>
+          Government-grade environmental platform for real-time AQI monitoring, AI-driven pollution predictions, automated authority alerts, and citizen safety guidance across Indian smart cities.
+        </p>
+        <div class="hero-ctas">
+          <a href="register.html" class="btn btn-primary btn-lg">Start Monitoring →</a>
+          <a href="dashboard.html" class="btn btn-ghost btn-lg">View Live Dashboard</a>
+        </div>
+
+        <div class="live-aqi-ticker" id="aqiTicker">
+          <span class="ticker-label">🔴 LIVE AQI</span>
+          <div class="ticker-scroll" id="tickerContent">
+            <span class="ticker-item">Loading zones...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="aqi-orb">
+        <div class="aqi-orb-inner">
+          <span class="orb-value" id="heroAQI">—</span>
+          <span class="orb-label">City Average AQI</span>
+          <span class="orb-cat" id="heroCategory">Loading...</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Band -->
+  <div class="stats-band">
+    <div class="container">
+      <div class="grid-4">
+        <div><div class="band-value">8</div><div class="band-label">Monitoring Zones</div></div>
+        <div><div class="band-value">24/7</div><div class="band-label">Real-time Coverage</div></div>
+        <div><div class="band-value">AI</div><div class="band-label">Powered Predictions</div></div>
+        <div><div class="band-value">6+</div><div class="band-label">Pollutants Tracked</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <section class="features" id="features">
+    <div class="container">
+      <div class="text-center mb-lg" style="margin-bottom: var(--gap-2xl);">
+        <div class="vintage-divider" style="margin-bottom: var(--gap-lg);">Platform Capabilities</div>
+        <h2>Everything a smart city needs</h2>
+        <p style="max-width:520px; margin: var(--gap-md) auto 0;">From sensor data ingestion to AI-driven decisions — a complete environmental intelligence stack.</p>
+      </div>
+      <div class="grid-3" style="gap: var(--gap-lg);">
+        <div class="glass-card feature-card">
+          <div class="feature-icon f1">📡</div>
+          <h3>Real-Time Monitoring</h3>
+          <p>Live AQI readings from IoT sensors across 8 city zones. PM2.5, PM10, NO₂, CO, SO₂, and O₃ tracked every 30 seconds.</p>
+        </div>
+        <div class="glass-card feature-card">
+          <div class="feature-icon f2">🗺️</div>
+          <h3>Interactive Heatmaps</h3>
+          <p>Leaflet.js powered pollution maps with color-coded zones. Click any location to view pollutant levels and health advice.</p>
+        </div>
+        <div class="glass-card feature-card">
+          <div class="feature-icon f3">🤖</div>
+          <h3>AI Predictions</h3>
+          <p>LSTM-XGBoost ensemble model forecasts AQI 1h, 6h, and 24h ahead with confidence intervals and trend analysis.</p>
+        </div>
+        <div class="glass-card feature-card">
+          <div class="feature-icon f4">🚨</div>
+          <h3>Authority Alerts</h3>
+          <p>Automatic alerts to traffic, municipal, and pollution control authorities when AQI thresholds are breached. Manual overrides available.</p>
+        </div>
+        <div class="glass-card feature-card">
+          <div class="feature-icon f5">🏥</div>
+          <h3>Citizen Safety Panel</h3>
+          <p>Dynamic health recommendations based on current AQI. Clear, actionable advice for sensitive groups, elderly, and children.</p>
+        </div>
+        <div class="glass-card feature-card">
+          <div class="feature-icon f6">📊</div>
+          <h3>Source Attribution</h3>
+          <p>AI identifies pollution sources: traffic, construction, industry, or waste burning — with percentage attribution for targeted action.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="vintage-divider" style="margin-bottom: var(--gap-xl);">Get Started Today</div>
+      <h2>Breathe intelligence into your city</h2>
+      <p>Join government bodies, researchers, and citizens using UPICS to make data-driven environmental decisions.</p>
+      <div style="display:flex; gap: var(--gap-md); justify-content: center; flex-wrap: wrap;">
+        <a href="register.html" class="btn btn-primary btn-lg">Create Free Account</a>
+        <a href="pricing.html" class="btn btn-teal btn-lg">View Pricing</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-brand">UPICS</div>
+      <p>Urban Pollution Intelligence & Control System · Smart City Environmental Platform</p>
+      <p style="margin-top: 8px;">© 2026 UPICS · Government Environmental Division</p>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script>
+    // Particle canvas background
+    const canvas = document.getElementById('particleCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    for (let i = 0; i < 60; i++) {
+      particles.push({
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+        r: Math.random() * 2 + 0.5,
+        dx: (Math.random() - 0.5) * 0.3, dy: (Math.random() - 0.5) * 0.3,
+        alpha: Math.random() * 0.4 + 0.1,
+        color: Math.random() > 0.5 ? '245,166,35' : '0,212,203'
+      });
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${p.color},${p.alpha})`;
+        ctx.fill();
+        p.x += p.dx; p.y += p.dy;
+        if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
+        if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
+      });
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    // Load live AQI for ticker + orb
+    async function loadLiveAQI() {
+      try {
+        const data = await api.summary();
+        if (!data?.success) return;
+
+        document.getElementById('heroAQI').textContent = data.summary.avgAQI;
+        document.getElementById('heroCategory').textContent = data.summary.avgAQI <= 50 ? 'Good' : data.summary.avgAQI <= 100 ? 'Moderate' : data.summary.avgAQI <= 150 ? 'USG' : data.summary.avgAQI <= 200 ? 'Unhealthy' : 'Very Unhealthy';
+
+        const tickerItems = data.data.map(r =>
+          `<span class="ticker-item"><span style="width:8px;height:8px;border-radius:50%;background:${aqiColor(r.aqi)};display:inline-block"></span>&nbsp;${r.location.name}: <strong style="color:${aqiColor(r.aqi)}">${r.aqi}</strong></span>`
+        ).join('');
+        document.getElementById('tickerContent').innerHTML = tickerItems + tickerItems; // double for infinite scroll
+      } catch(e) {}
+    }
+
+    // Adjust nav based on auth state
+    const user = getUser();
+    if (user) {
+      document.getElementById('navActions').innerHTML = `
+        <a href="${user.role === 'admin' ? 'admin.html' : 'dashboard.html'}" class="btn btn-primary btn-sm">My Dashboard →</a>`;
+    }
+
+    loadLiveAQI();
+    setInterval(loadLiveAQI, 30000);
+  </script>
+</body>
+</html>

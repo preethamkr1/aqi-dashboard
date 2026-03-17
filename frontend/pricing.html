@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pricing — UPICS</title>
+  <link rel="stylesheet" href="css/global.css" />
+  <style>
+    .pricing-page { padding: 100px var(--gap-xl) var(--gap-2xl); }
+    .pricing-header { text-align: center; margin-bottom: var(--gap-2xl); }
+    .pricing-header h1 { margin-bottom: var(--gap-md); }
+    .pricing-header p  { max-width: 520px; margin: 0 auto; }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--gap-xl);
+      max-width: 1000px; margin: 0 auto;
+    }
+
+    .plan-card {
+      padding: var(--gap-xl);
+      border-radius: var(--r-xl);
+      display: flex; flex-direction: column;
+      position: relative; overflow: hidden;
+    }
+    .plan-card.featured {
+      background: linear-gradient(135deg, rgba(245,166,35,0.12), rgba(0,212,203,0.06));
+      border: 1px solid rgba(245,166,35,0.35);
+      transform: translateY(-8px);
+      box-shadow: 0 20px 60px rgba(245,166,35,0.15);
+    }
+    .plan-popular {
+      position: absolute; top: 16px; right: -28px;
+      background: var(--amber); color: #0b0f1a;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 5px 36px; transform: rotate(45deg);
+    }
+    .plan-icon { font-size: 36px; margin-bottom: var(--gap-md); }
+    .plan-name  { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; margin-bottom: 4px; }
+    .plan-desc  { font-size: 13px; color: var(--text-muted); margin-bottom: var(--gap-lg); }
+
+    .plan-price {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem; font-weight: 700; color: var(--text-bright);
+      line-height: 1; margin-bottom: 4px;
+    }
+    .plan-price span { font-size: 16px; color: var(--text-muted); font-family: 'Inter', sans-serif; font-weight: 400; }
+    .plan-billing { font-size: 12px; color: var(--text-muted); margin-bottom: var(--gap-lg); }
+
+    .plan-features { list-style: none; display: flex; flex-direction: column; gap: var(--gap-sm); flex: 1; margin-bottom: var(--gap-xl); }
+    .plan-feature { display: flex; align-items: flex-start; gap: var(--gap-sm); font-size: 13px; color: var(--text-secondary); }
+    .plan-feature .check { color: var(--teal); font-weight: 700; flex-shrink: 0; }
+    .plan-feature .cross { color: var(--text-muted); flex-shrink: 0; }
+
+    .faq-section { max-width: 700px; margin: var(--gap-2xl) auto 0; }
+    .faq-item { border-bottom: 1px solid var(--border); padding: var(--gap-lg) 0; }
+    .faq-item h4 { margin-bottom: var(--gap-sm); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .faq-item p  { font-size: 13px; color: var(--text-muted); }
+
+    @media (max-width: 768px) { .pricing-grid { grid-template-columns: 1fr; } .plan-card.featured { transform: none; } }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/" class="navbar-brand">
+      <div class="logo-icon">🌫️</div>
+      <div><span class="brand-text">UPICS</span><span class="brand-sub">Environmental Intelligence</span></div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/">Home</a></li>
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="pricing.html" class="active">Pricing</a></li>
+    </ul>
+    <div class="nav-actions" id="navActions">
+      <a href="login.html" class="btn btn-ghost btn-sm">Login</a>
+      <a href="register.html" class="btn btn-primary btn-sm">Get Started</a>
+    </div>
+  </nav>
+
+  <main class="pricing-page">
+    <div class="container">
+      <div class="pricing-header animate-slideUp">
+        <div class="vintage-divider" style="max-width:300px;margin:0 auto var(--gap-lg);">Environmental Intelligence</div>
+        <h1>Choose Your<br /><span style="color:var(--amber);">Monitoring Plan</span></h1>
+        <p>From individual citizen awareness to government-grade city-wide surveillance — UPICS scales with your needs.</p>
+      </div>
+
+      <div class="pricing-grid animate-fadeIn">
+        <!-- Citizen -->
+        <div class="glass-card plan-card">
+          <div class="plan-icon">👤</div>
+          <div class="plan-name">Citizen</div>
+          <div class="plan-desc">Essential air quality awareness for individuals</div>
+          <div class="plan-price">₹0 <span>/mo</span></div>
+          <div class="plan-billing">Free forever · No credit card needed</div>
+          <ul class="plan-features">
+            <li class="plan-feature"><span class="check">✓</span> Real-time AQI for your city</li>
+            <li class="plan-feature"><span class="check">✓</span> 6 pollutant readings</li>
+            <li class="plan-feature"><span class="check">✓</span> Interactive pollution map</li>
+            <li class="plan-feature"><span class="check">✓</span> Health recommendations</li>
+            <li class="plan-feature"><span class="check">✓</span> Active alert notifications</li>
+            <li class="plan-feature"><span class="check">✓</span> 6-hour AI forecast</li>
+            <li class="plan-feature"><span class="cross">✗</span> 24-hour extended forecast</li>
+            <li class="plan-feature"><span class="cross">✗</span> Source attribution</li>
+            <li class="plan-feature"><span class="cross">✗</span> Historical data access</li>
+          </ul>
+          <a href="register.html" class="btn btn-ghost w-100" style="justify-content:center;">Create Free Account</a>
+        </div>
+
+        <!-- Premium -->
+        <div class="glass-card plan-card featured">
+          <div class="plan-popular">Popular</div>
+          <div class="plan-icon">⭐</div>
+          <div class="plan-name" style="color:var(--amber);">Premium</div>
+          <div class="plan-desc">Advanced insights for health-conscious individuals and researchers</div>
+          <div class="plan-price">₹499 <span>/mo</span></div>
+          <div class="plan-billing">Billed monthly · Cancel anytime</div>
+          <ul class="plan-features">
+            <li class="plan-feature"><span class="check">✓</span> Everything in Citizen</li>
+            <li class="plan-feature"><span class="check">✓</span> 24-hour AI pollution forecast</li>
+            <li class="plan-feature"><span class="check">✓</span> Pollution source attribution</li>
+            <li class="plan-feature"><span class="check">✓</span> Risk score per zone</li>
+            <li class="plan-feature"><span class="check">✓</span> 30-day historical data</li>
+            <li class="plan-feature"><span class="check">✓</span> Email & SMS alerts</li>
+            <li class="plan-feature"><span class="check">✓</span> Safe commute route suggestions</li>
+            <li class="plan-feature"><span class="check">✓</span> Personal exposure dashboard</li>
+            <li class="plan-feature"><span class="cross">✗</span> Multi-city monitoring</li>
+          </ul>
+          <a href="register.html" class="btn btn-primary w-100" style="justify-content:center;">Start Premium →</a>
+        </div>
+
+        <!-- Government -->
+        <div class="glass-card plan-card">
+          <div class="plan-icon">🏛️</div>
+          <div class="plan-name" style="color:var(--teal);">Government</div>
+          <div class="plan-desc">Full-scale city monitoring for government bodies and municipalities</div>
+          <div class="plan-price">₹ <span>Custom</span></div>
+          <div class="plan-billing">Annual contract · Dedicated support</div>
+          <ul class="plan-features">
+            <li class="plan-feature"><span class="check">✓</span> City-wide sensor network</li>
+            <li class="plan-feature"><span class="check">✓</span> Admin control center access</li>
+            <li class="plan-feature"><span class="check">✓</span> Full AI prediction suite</li>
+            <li class="plan-feature"><span class="check">✓</span> Automated authority alerts</li>
+            <li class="plan-feature"><span class="check">✓</span> Decision engine integration</li>
+            <li class="plan-feature"><span class="check">✓</span> Unlimited historical data</li>
+            <li class="plan-feature"><span class="check">✓</span> Environmental report generation</li>
+            <li class="plan-feature"><span class="check">✓</span> API access for integration</li>
+            <li class="plan-feature"><span class="check">✓</span> Dedicated SLA & support</li>
+          </ul>
+          <a href="mailto:gov@upics.in" class="btn btn-teal w-100" style="justify-content:center;">Contact Us →</a>
+        </div>
+      </div>
+
+      <!-- FAQ -->
+      <div class="faq-section">
+        <div class="vintage-divider" style="margin-bottom:var(--gap-xl);">Frequently Asked Questions</div>
+        <div class="faq-item">
+          <h4>How accurate are the AQI readings?<span>+</span></h4>
+          <p>UPICS sensors follow CPCB-aligned measurement protocols. IoT sensor data is cross-validated with satellite observations from Sentinel-5P and weather-corrected using real-time meteorological data, achieving ±10% accuracy in typical conditions.</p>
+        </div>
+        <div class="faq-item">
+          <h4>How does the AI prediction model work?<span>+</span></h4>
+          <p>We use an LSTM-XGBoost ensemble trained on historical pollution, weather, and traffic data. The model accounts for diurnal patterns, seasonal variation, and urban heat island effects to produce accurate 1h, 6h, and 24h forecasts with confidence intervals.</p>
+        </div>
+        <div class="faq-item">
+          <h4>Who receives the authority alerts?<span>+</span></h4>
+          <p>Alerts are automatically dispatched to registered government stakeholders — traffic police for vehicle emission events, municipal corporations for construction dust, and pollution control boards for industrial exceedances. Admins can also manually target specific authorities.</p>
+        </div>
+        <div class="faq-item">
+          <h4>Can UPICS integrate with existing city infrastructure?<span>+</span></h4>
+          <p>Yes. The Government plan includes a REST API and webhook support for integration with existing SCADA systems, smart city dashboards, and emergency response platforms. We support standard IoT protocols including MQTT and HTTP.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer style="border-top:1px solid var(--border);padding:var(--gap-xl) 0;text-align:center;margin-top:var(--gap-2xl);">
+    <div class="container">
+      <p style="color:var(--text-muted);font-size:12px;">© 2026 UPICS · Urban Pollution Intelligence & Control System · Government Environmental Division</p>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script>
+    const u = getUser();
+    if (u) document.getElementById('navActions').innerHTML = `<a href="${u.role==='admin'?'admin.html':'dashboard.html'}" class="btn btn-primary btn-sm">My Dashboard →</a>`;
+  </script>
+</body>
+</html>

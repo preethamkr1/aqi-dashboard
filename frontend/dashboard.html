@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UPICS — Real-time Air Quality Dashboard</title>
+  <!-- Load new global Light Theme CSS -->
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+  
+  <!-- ── Top Navigation (AQI.in style) ── -->
+  <nav class="navbar">
+    <a href="/" class="nav-brand">
+      <div style="font-size:24px;">🌫️</div>
+      <div class="nav-brand-logo">UPICS</div>
+    </a>
+
+    <!-- India Location Search -->
+    <div class="nav-search-wrap">
+      <span class="nav-search-icon">🔍</span>
+      <input type="text" id="indiaSearch" class="nav-search-input" placeholder="Search locations across India (e.g., Bangalore, Delhi)..." autocomplete="off" />
+      <div class="nav-search-results" id="searchDropdown"></div>
+    </div>
+
+    <div class="nav-actions">
+      <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--text-secondary);border-right:1px solid var(--border-light);padding-right:16px;">
+        <span style="display:inline-block;width:20px;text-align:center;">🇮🇳</span> English-IN
+      </div>
+      <a href="dashboard.html" class="nav-link">Dashboard</a>
+      <a href="pricing.html" class="nav-link">Plans</a>
+      <span id="navUser" style="font-size:13px;font-weight:600;color:var(--accent-blue);margin-left:8px;"></span>
+      <button class="btn btn-outline" style="padding:6px 16px;font-size:13px;" onclick="logout()">Sign Out</button>
+    </div>
+  </nav>
+
+  <!-- ── Breadcrumbs ── -->
+  <div class="breadcrumbs">
+    <a href="/">Home</a> › <a href="dashboard.html">Dashboard</a> › <span id="breadState">India</span> › <strong id="breadCity" style="color:var(--text-primary);">All Zones</strong>
+  </div>
+
+  <!-- ── Main Dashboard Layout ── -->
+  <main class="dashboard-container animate-slide">
+    
+    <div class="dash-grid">
+      
+      <!-- ── LEFT COLUMN (Main Data) ── -->
+      <div class="dash-left">
+        
+        <!-- AQI Hero Widget (Inspired by aqi.in) -->
+        <section class="glass-panel aqi-hero" style="margin-bottom: var(--gap-xl);">
+          <div class="hero-left">
+            <h1 class="hero-title" id="heroLocationTitle">Loading Location...</h1>
+            <p class="hero-subtitle">Real-time PM2.5, PM10 air pollution levels <span style="margin-left:12px;color:var(--accent-blue);" id="heroTime"></span></p>
+            
+            <div class="hero-aqi-block">
+              <span style="font-size:16px;font-weight:700;color:var(--text-muted);align-self:flex-start;margin-top:16px;">Live AQI</span>
+              <div class="hero-aqi-value" id="heroAqiNum">—</div>
+              <div class="hero-aqi-label">AQI (IN)</div>
+              <div class="hero-category" id="heroBadge">—</div>
+            </div>
+
+            <div class="hero-highlights">
+              <div class="hero-hl-item">
+                <div class="hero-hl-label">PM2.5</div>
+                <div class="hero-hl-val" id="hl-pm25">— <span>µg/m³</span></div>
+              </div>
+              <div class="hero-hl-item">
+                <div class="hero-hl-label">PM10</div>
+                <div class="hero-hl-val" id="hl-pm10">— <span>µg/m³</span></div>
+              </div>
+              <div class="hero-hl-item">
+                <div class="hero-hl-label">Temp</div>
+                <div class="hero-hl-val" id="hl-temp">— <span>°C</span></div>
+              </div>
+            </div>
+
+            <!-- Visual Scale -->
+            <div class="aqi-scale-wrap">
+              <div class="scale-labels">
+                <span>Good</span><span>Moderate</span><span>Poor</span><span>Unhealthy</span><span>Severe</span><span style="color:var(--aqi-hazardous);">Hazardous</span>
+              </div>
+              <div class="aqi-scale-bar" style="margin-top:4px;">
+                <div class="scale-segment scale-good"></div>
+                <div class="scale-segment scale-mod"></div>
+                <div class="scale-segment scale-poor" id="scaleMarkerWrap">
+                  <div class="scale-marker" id="scaleMarker"></div>
+                </div>
+                <div class="scale-segment scale-unh"></div>
+                <div class="scale-segment scale-sev"></div>
+                <div class="scale-segment scale-haz"></div>
+              </div>
+              <div class="scale-labels" style="margin-top:4px;">
+                <span>0</span><span>50</span><span>100</span><span>200</span><span>300</span><span>400</span><span>500+</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Weather RHS embedded -->
+          <div class="hero-right">
+            <div class="weather-widget">
+              <div class="w-main">
+                <div class="w-icon" id="wIcon">⛅</div>
+                <div>
+                  <div class="w-temp" id="wTemp">32°</div>
+                  <div class="w-cond" id="wCond">Partly Cloudy</div>
+                </div>
+              </div>
+              <div class="w-grid">
+                <div class="w-item">💧 <strong id="wHum">45%</strong> Hum</div>
+                <div class="w-item">💨 <strong id="wWind">12 km/h</strong></div>
+                <div class="w-item">🌧️ <strong id="wRain">0 mm</strong></div>
+                <div class="w-item">☀️ <strong id="wUV">Moderate</strong> UV</div>
+              </div>
+            </div>
+            
+            <!-- Health Action Image -->
+            <div style="margin-top:24px;text-align:center;">
+              <div style="font-size:48px;line-height:1;" id="healthAvatar">🚶</div>
+              <p style="font-size:12px;font-weight:600;color:var(--text-secondary);margin-top:8px;max-width:180px;" id="healthTip">
+                Air quality is acceptable. Enjoy your day!
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Global Ranking Banner -->
+        <div class="ranking-bar">
+          <div class="rank-badge">Rank <span id="globalRank">106</span><sup style="font-size:10px;">th</sup></div>
+          <div class="rank-text">Currently, <span id="rankCity">Bangalore</span> ranks <strong id="globalRankText">106th</strong> among the most polluted cities globally.</div>
+        </div>
+
+        <!-- Major Air Pollutants Grid -->
+        <section style="margin-bottom:var(--gap-xl);">
+          <div class="sec-header">
+            <h2 class="sec-title">Major Air Pollutants</h2>
+            <span class="sec-sub" id="gridCityLabel">Loading...</span>
+          </div>
+          <div class="pollutant-grid" id="pollutantGrid">
+            <!-- Cards injected via JS -->
+          </div>
+        </section>
+
+        <!-- UPICS Exclusive: 24h AI Pipeline Prediction -->
+        <section style="margin-bottom:var(--gap-xl);">
+          <div class="glass-panel chart-card">
+            <div class="sec-header">
+              <h2 class="sec-title" style="display:flex;align-items:center;gap:8px;">🤖 AI Forecast <span style="font-size:10px;background:var(--accent-indigo);color:#fff;padding:2px 8px;border-radius:12px;font-weight:700;">UPICS EXCLUSIVE</span></h2>
+              <span class="sec-sub">LSTM-XGBoost 24-Hour Pipeline</span>
+            </div>
+            <!-- Forecast Pills -->
+            <div style="display:flex;gap:12px;margin-bottom:24px;" id="predSnapshots"></div>
+            <!-- Chart -->
+            <div class="chart-wrap">
+              <canvas id="predictionChart"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- Historical 24h Data -->
+        <section style="margin-bottom:var(--gap-xl);">
+          <div class="glass-panel chart-card">
+            <div class="sec-header">
+              <h2 class="sec-title">Historical Air Quality Data (24h)</h2>
+              <select style="padding:6px 12px;border-radius:6px;border:1px solid var(--border-light);"><option>AQI (IN)</option></select>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="historyChart"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- Compare Cities Table -->
+        <section style="margin-bottom:var(--gap-xl);">
+          <div class="glass-panel" style="padding:24px;">
+            <div class="sec-header"><h2 class="sec-title" id="tableTitle">Metro Cities Real-time AQI</h2></div>
+            <div style="overflow-x:auto;">
+              <table class="data-table" id="cityTable">
+                <thead>
+                  <tr><th>Location</th><th>Status</th><th>AQI</th><th>PM2.5</th><th>PM10</th><th>Temp</th><th>Wind</th></tr>
+                </thead>
+                <tbody id="cityTableBody">
+                  <!-- JS rows -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+
+      <!-- ── RIGHT COLUMN (Sidebar Widgets) ── -->
+      <div class="dash-right">
+        
+        <!-- Interactive Map Widget -->
+        <section class="glass-panel map-card" style="margin-bottom:var(--gap-xl);">
+          <div class="map-header">
+            <h3 style="font-size:16px;font-weight:700;color:var(--text-primary);display:flex;justify-content:space-between;">
+              <span>📍 Live Station Map</span>
+              <button onclick="zoomToUserCity()" style="background:none;border:none;color:var(--accent-blue);font-size:12px;cursor:pointer;font-weight:600;">Locate Me</button>
+            </h3>
+          </div>
+          <div id="miniMap"></div>
+        </section>
+
+        <!-- UPICS Authority Integration -->
+        <section class="glass-panel" style="margin-bottom:var(--gap-xl);overflow:hidden;">
+          <div style="background:#1e293b;padding:16px 20px;">
+            <h3 style="color:#fff;font-size:15px;display:flex;align-items:center;gap:8px;">
+              🏛️ Authority Watch
+              <span style="font-size:9px;background:var(--accent-blue);color:#fff;padding:2px 6px;border-radius:10px;margin-left:auto;">AUTO-SYNC</span>
+            </h3>
+          </div>
+          <div class="auth-grid" id="authorityGrid">
+            <!-- Auth cards JS -->
+          </div>
+        </section>
+
+        <!-- Active Public Alerts -->
+        <section class="glass-panel" style="padding:20px;">
+          <h3 style="font-size:16px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;">
+            <span>🚨 Active Alerts</span>
+            <span id="alertCountBadge" style="font-size:11px;background:#fef2f2;color:#991b1b;padding:2px 8px;border-radius:10px;font-weight:600;display:none;">0</span>
+          </h3>
+          <div id="alertsList" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="js/api.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
